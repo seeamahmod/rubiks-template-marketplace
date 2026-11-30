@@ -1,0 +1,11 @@
+<svg width="39.6" height="39.6" viewBox="0 0 39.6 39.6" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="lineicons:framer">
+<path id="Vector" d="M30.8002 3.30078V14.3013H19.8013L8.80078 3.30078H30.8002ZM8.80078 14.3013H19.8013L30.8002 25.3002H19.8013V36.3008L8.80078 25.3002V14.3013Z" fill="url(#paint0_linear_0_14)"/>
+</g>
+<defs>
+<linearGradient id="paint0_linear_0_14" x1="19.8005" y1="3.30078" x2="19.8005" y2="36.3008" gradientUnits="userSpaceOnUse">
+<stop stop-color="#999999"/>
+<stop offset="1" stop-color="#E3E3E3"/>
+</linearGradient>
+</defs>
+</svg>
