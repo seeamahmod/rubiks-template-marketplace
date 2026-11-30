@@ -55,7 +55,7 @@ function HeroBackdrop() {
 function FloatTile({ src, label, className, delay }: { src: string; label: string; className: string; delay: string }) {
   return (
     <span
-      className={`absolute hidden size-[90px] animate-float place-items-center rounded-[10.8px] bg-white/20 backdrop-blur-[2px] lg:grid ${className} ${delay}`}
+      className={`absolute hidden size-[90px] animate-float place-items-center rounded-[10.8px] bg-white/20 backdrop-blur-[2px] xl:grid ${className} ${delay}`}
       aria-hidden="true"
       title={label}
     >
@@ -72,7 +72,7 @@ function Hero() {
         <FloatTile src={framerLogo} label="Framer" className="top-[237px] left-[13%]" delay="" />
         <FloatTile src={figmaLogo} label="Figma" className="top-[469px] left-[15.5%]" delay="[animation-delay:-2s]" />
         <FloatTile src={webflowLogo} label="Webflow" className="top-[134px] right-[10.1%]" delay="[animation-delay:-4s]" />
-        <span className="absolute top-[414px] right-[15.5%] hidden size-[90px] animate-float [animation-delay:-3s] lg:block" aria-hidden="true">
+        <span className="absolute top-[414px] right-[15.5%] hidden size-[90px] animate-float [animation-delay:-3s] xl:block" aria-hidden="true">
           <img src={wordpressTile} alt="" className="size-[90px]" />
         </span>
       </div>
