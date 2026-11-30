@@ -49,19 +49,37 @@ type Seed = [name: string, price: number, category: string, file: string, tags: 
 
 const DEFAULT_PAGES = ['Home', 'Work', 'Portfolio', 'About']
 
+// Each template ships the pages its industry actually needs, keyed by its primary tag.
+const PAGE_SETS: Record<string, string[]> = {
+  Portfolio: ['Home', 'Work', 'Portfolio', 'About'],
+  SaaS: ['Home', 'Features', 'Pricing', 'Blog', 'Contact'],
+  eCommerce: ['Home', 'Shop', 'Product', 'Lookbook', 'About'],
+  Business: ['Home', 'Services', 'About', 'Pricing', 'Contact'],
+  Healthcare: ['Home', 'Services', 'Team', 'Booking', 'Contact'],
+  Events: ['Home', 'Our Story', 'Schedule', 'Gallery', 'RSVP'],
+  Agency: ['Home', 'Projects', 'Studio', 'Journal', 'Contact'],
+  'Real estate': ['Home', 'Listings', 'Property', 'Agents', 'Contact'],
+}
+
+// Small deterministic hash so stats differ per template but stay stable between builds.
+const hash = (s: string) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7)
+
 function build(platform: Platform, seeds: Seed[]): Template[] {
-  return seeds.map(([name, price, category, file, tags], i) => ({
-    slug: `${name.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '')}-${platform}`,
-    name,
-    price,
-    category,
-    platform,
-    thumb: thumb(file),
-    updated: `${(i % 9) + 2} months ago`,
-    views: `${(12.4 + i * 2.3).toFixed(1)}K views`,
-    pages: DEFAULT_PAGES,
-    tags,
-  }))
+  return seeds.map(([name, price, category, file, tags]) => {
+    const h = hash(`${name}-${platform}`)
+    return {
+      slug: `${name.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '')}-${platform}`,
+      name,
+      price,
+      category,
+      platform,
+      thumb: thumb(file),
+      updated: `${(h % 10) + 2} months ago`,
+      views: `${(8 + (h % 330) / 10).toFixed(1)}K views`,
+      pages: PAGE_SETS[tags[0]] ?? DEFAULT_PAGES,
+      tags,
+    }
+  })
 }
 
 const webflow = build('webflow', [

@@ -7,8 +7,10 @@ import {
   BasketPlusIcon,
   CalendarIcon,
   ChevronRightIcon,
+  CircleCheckIcon,
   CircleQuestionIcon,
   DownloadIcon,
+  EnvelopeIcon,
   EyeIcon,
   FlagIcon,
   House4Icon,
@@ -20,14 +22,31 @@ import {
   WindowIcon,
 } from '../components/icons'
 import { ButtonLink } from '../components/ui'
-import { PLATFORMS, TEMPLATE_FEATURES, byPlatform, formatPrice, getTemplate, templateTitle, type Template } from '../data/templates'
+import { PLATFORMS, TEMPLATE_FEATURES, TEMPLATES, byPlatform, formatPrice, getTemplate, templateTitle, type Template } from '../data/templates'
 import { usePageMeta } from '../lib/usePageMeta'
 import NotFound from './NotFound'
 
 type Icon = ComponentType<SVGProps<SVGSVGElement>>
 
 const TAG_ICONS: Record<string, Icon> = { Agency: OfficeIcon, 'Landing page': WindowIcon, Portfolio: LayersIcon }
-const PAGE_ICONS: Record<string, Icon> = { Home: House4Icon, Work: SuitcaseIcon, Portfolio: LayersIcon, About: NoteIcon }
+const PAGE_ICONS: Record<string, Icon> = {
+  Home: House4Icon,
+  Work: SuitcaseIcon,
+  Projects: SuitcaseIcon,
+  Portfolio: LayersIcon,
+  Lookbook: LayersIcon,
+  Gallery: LayersIcon,
+  Listings: LayersIcon,
+  Shop: BasketPlusIcon,
+  Product: TagIcon,
+  Pricing: TagIcon,
+  Booking: CalendarIcon,
+  Schedule: CalendarIcon,
+  Property: House4Icon,
+  Studio: OfficeIcon,
+  Contact: EnvelopeIcon,
+  RSVP: EnvelopeIcon,
+}
 
 function SideCard({ title, items }: { title: string; items: Array<{ label: string; Icon: Icon; to?: string }> }) {
   return (
@@ -58,17 +77,35 @@ function SideCard({ title, items }: { title: string; items: Array<{ label: strin
   )
 }
 
+const OVERVIEW_ANGLES: Record<string, { pitch: string; extras: string }> = {
+  Portfolio: { pitch: 'built to put your work front and centre with bold case studies, quiet typography and plenty of breathing room.', extras: 'filterable project grids, case-study layouts' },
+  SaaS: { pitch: 'designed to explain your product fast and turn visitors into sign-ups with clear feature stories and social proof.', extras: 'pricing tables, feature sections, a blog' },
+  eCommerce: { pitch: 'an editorial storefront that makes every product feel premium, from the lookbook to the checkout button.', extras: 'product pages, collection grids, a lookbook' },
+  Business: { pitch: 'a trustworthy, conversion-focused site that explains what you do and makes it easy to get in touch.', extras: 'service blocks, testimonials, contact forms' },
+  Healthcare: { pitch: 'calm, reassuring and accessible, so patients can find a service and book an appointment in a few clicks.', extras: 'team profiles, service menus, booking sections' },
+  Events: { pitch: 'a warm, story-led site for sharing your day, the schedule and everything guests need to know.', extras: 'timeline, gallery and RSVP sections' },
+  Agency: { pitch: 'a confident studio site with big visuals, project storytelling and a clear path to a new brief.', extras: 'project showcases, a journal, team sections' },
+  'Real estate': { pitch: 'a polished property showcase with searchable listings, rich detail pages and agent profiles.', extras: 'listing grids, property detail pages, agent cards' },
+}
+
 function overviewFor(t: Template) {
   if (t.overview) return t.overview
   const platform = PLATFORMS[t.platform].label
+  const angle = OVERVIEW_ANGLES[t.tags[0]] ?? OVERVIEW_ANGLES.Business
+  const pages = t.pages.slice(1).join(', ').replace(/, ([^,]*)$/, ' and $1')
   return [
-    `${t.name} is a ${platform} template crafted for ${t.category.toLowerCase()} brands that want a polished, conversion-focused website without starting from a blank canvas. Every section is designed with generous spacing, clear hierarchy and modern typography so your content does the talking.`,
-    `Built for founders, marketers, designers and studios, ${t.name} ships with responsive layouts, reusable components and a tidy style system. Swap in your copy and images, adjust a few colors, and you can launch the same day.`,
+    `${t.name} is a ${platform} template for ${t.category.toLowerCase()} — ${angle.pitch}`,
+    `It ships with ${t.pages.length} pages (Home, ${pages}), ${angle.extras}, responsive layouts from 360px to 2560px and a tidy style system. Swap in your copy and images, adjust a few colors, and you can launch the same day.`,
   ]
 }
 
 export default function TemplateDetail() {
   const { slug } = useParams()
+  // Keyed by slug so accordion and image state never carry over between templates.
+  return <TemplateDetailView key={slug} slug={slug} />
+}
+
+function TemplateDetailView({ slug }: { slug: string | undefined }) {
   const t = getTemplate(slug)
   const title = t ? templateTitle(t) : 'Template not found'
   usePageMeta(t ? title : undefined, t ? overviewFor(t)[0] : undefined)
@@ -76,7 +113,10 @@ export default function TemplateDetail() {
 
   const platform = PLATFORMS[t.platform]
   const free = t.price === 0
-  const related = byPlatform('figma').filter((x) => x.slug !== t.slug).slice(0, 4)
+  // Same platform first, then the same industry on other platforms.
+  const related = [...byPlatform(t.platform), ...TEMPLATES.filter((x) => x.category === t.category)]
+    .filter((x, i, all) => x.slug !== t.slug && all.findIndex((y) => y.slug === x.slug) === i)
+    .slice(0, 4)
 
   return (
     <>
@@ -122,29 +162,87 @@ export default function TemplateDetail() {
       </section>
 
       {/* Preview */}
-      <section className="container-page py-5" aria-label="Template preview">
-        <div className="flex gap-0 lg:gap-0">
-          <Link
-            to={`/templates/${t.slug}/preview`}
-            className="group relative block flex-1 overflow-hidden rounded-xl bg-surface ring-1 ring-black/5"
-          >
-            <img
-              src={t.preview ?? t.thumb}
-              alt={`${t.name} template homepage`}
-              width={1302}
-              height={650}
-              fetchPriority="high"
-              decoding="async"
-              className="aspect-[1302/650] w-full object-cover object-top transition-transform duration-700 group-hover:scale-[1.01]"
-            />
-            <span className="absolute right-4 bottom-4 rounded-full bg-white/90 px-4 py-2 text-[14px] font-medium opacity-0 shadow-pill backdrop-blur transition group-hover:opacity-100 group-focus-visible:opacity-100">
-              Open live preview
-            </span>
-          </Link>
-          <div className="ml-0 hidden w-[18px] shrink-0 lg:block" aria-hidden="true">
-            <div className="mt-2 ml-1 h-[83px] w-2.5 rounded-full bg-ink/15" />
+      <section className="container-page animate-fade-up py-5" aria-label="Template preview">
+        {t.preview ? (
+          <div className="flex">
+            <Link to={`/templates/${t.slug}/preview`} className="group relative block flex-1 overflow-hidden rounded-xl bg-surface ring-1 ring-black/5">
+              <img
+                src={t.preview}
+                alt={`${t.name} template homepage`}
+                width={1302}
+                height={650}
+                fetchPriority="high"
+                decoding="async"
+                className="aspect-[1302/650] w-full object-cover object-top transition-transform duration-700 group-hover:scale-[1.01]"
+              />
+              <span className="absolute right-4 bottom-4 rounded-full bg-white/90 px-4 py-2 text-[14px] font-medium opacity-0 shadow-pill backdrop-blur transition group-hover:opacity-100 group-focus-visible:opacity-100">
+                Open live preview
+              </span>
+            </Link>
+            <div className="hidden w-[18px] shrink-0 lg:block" aria-hidden="true">
+              <div className="mt-2 ml-1 h-[83px] w-2.5 rounded-full bg-ink/15" />
+            </div>
           </div>
-        </div>
+        ) : (
+          <div className="grid gap-6 lg:grid-cols-[1fr_420px]">
+            <Link
+              to={`/templates/${t.slug}/preview`}
+              className="group relative flex items-center justify-center overflow-hidden rounded-[24px] bg-surface p-5 ring-1 ring-black/5 sm:p-10 lg:h-[650px]"
+            >
+              <div className="w-full max-w-[460px] overflow-hidden rounded-2xl bg-white shadow-float ring-1 ring-black/5 transition-transform duration-500 group-hover:-translate-y-1">
+                <div className="flex h-9 items-center gap-1.5 border-b border-line px-4" aria-hidden="true">
+                  <span className="size-2.5 rounded-full bg-ink/15" />
+                  <span className="size-2.5 rounded-full bg-ink/15" />
+                  <span className="size-2.5 rounded-full bg-ink/15" />
+                </div>
+                <img
+                  src={t.thumb}
+                  alt={`${t.name} template homepage`}
+                  width={460}
+                  height={516}
+                  fetchPriority="high"
+                  decoding="async"
+                  className="aspect-[312/350] w-full object-cover object-top"
+                />
+              </div>
+              <span className="absolute right-4 bottom-4 rounded-full bg-white/90 px-4 py-2 text-[14px] font-medium shadow-pill backdrop-blur transition group-hover:bg-white">
+                Open live preview
+              </span>
+            </Link>
+            <aside className="flex flex-col gap-6 rounded-[24px] bg-surface p-6 sm:p-8">
+              <div className="flex items-start justify-between gap-4">
+                <div className="flex flex-col gap-2">
+                  <p className="text-[14px] text-ink-soft">{platform.label} template</p>
+                  <h2 className="text-[28px] leading-[1.1] font-semibold tracking-[-1px]">{t.name}</h2>
+                  <p className="text-[16px] text-ink-soft">{t.category}</p>
+                </div>
+                <p className="text-[32px] leading-none font-bold">{formatPrice(t.price)}</p>
+              </div>
+              <p className="text-[16px] leading-[1.5] text-ink-80">{overviewFor(t)[0]}</p>
+              <ul className="flex flex-col gap-3 border-t border-ink/10 pt-5 text-[15px]">
+                {[
+                  `${t.pages.length} ready-made pages`,
+                  'Responsive from 360px to 2560px',
+                  free ? 'Free for personal & commercial use' : 'Single-user commercial license',
+                  'Free updates & email support',
+                ].map((item) => (
+                  <li key={item} className="flex items-center gap-2">
+                    <CircleCheckIcon className="size-5 shrink-0 text-sky" />
+                    {item}
+                  </li>
+                ))}
+              </ul>
+              <div className="mt-auto flex flex-col gap-3">
+                <ButtonLink to={`/checkout?template=${t.slug}`} className="w-full">
+                  {free ? 'Get it free' : `Purchase for ${formatPrice(t.price)}`}
+                </ButtonLink>
+                <ButtonLink to={`/templates/${t.slug}/preview`} variant="light" className="w-full shadow-card">
+                  Preview now
+                </ButtonLink>
+              </div>
+            </aside>
+          </div>
+        )}
       </section>
 
       {/* Overview + sidebar */}
@@ -178,10 +276,10 @@ export default function TemplateDetail() {
       </section>
 
       <TemplatesSection
-        title="Free Figma templates"
-        sub="Launch-ready designs crafted for agencies, SaaS brands, and modern creators."
+        title={t.platform === 'figma' ? 'More free Figma templates' : `More ${platform.plural}`}
+        sub={platform.blurb}
         templates={related}
-        cta={{ to: '/figma', label: 'see all templates' }}
+        cta={{ to: `/${t.platform}`, label: 'see all templates' }}
         className="xl:pt-20"
       />
     </>
